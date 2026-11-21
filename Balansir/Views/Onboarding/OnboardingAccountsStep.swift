@@ -25,6 +25,8 @@ struct OnboardingAccountsStep: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
 
+                    currencyRow
+
                     if !viewModel.addedAccounts.isEmpty {
                         addedList
                     }
@@ -69,6 +71,29 @@ struct OnboardingAccountsStep: View {
     private func hideInput() {
         isNameFocused = false
         isNumpadVisible = false
+    }
+
+    // MARK: - Валюта приложения (задача 15)
+
+    /// Валюта по умолчанию — из региона системы; меню выбора — один тап, без отдельного экрана.
+    private var currencyRow: some View {
+        HStack(spacing: Theme.Spacing.s) {
+            Text("Currency")
+                .font(Theme.Font.body)
+                .foregroundStyle(Theme.Colors.ink2)
+            Spacer(minLength: Theme.Spacing.s)
+            Picker("Currency", selection: $viewModel.currencyCode) {
+                ForEach(viewModel.currencyOptions, id: \.self) { code in
+                    Text(verbatim: viewModel.currencyTitle(code)).tag(code)
+                }
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .tint(Theme.Colors.accent)
+        }
+        .padding(.horizontal, Theme.Spacing.l)
+        .frame(height: Theme.Accounts.balanceFieldHeight)
+        .background(Theme.Colors.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
     }
 
     // MARK: - Добавленные счета

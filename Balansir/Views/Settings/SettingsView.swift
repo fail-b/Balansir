@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Настройки (§4.8): открываются переходом вглубь по шестерёнке с Главной и Счетов.
-/// Данных из репозиториев экран не читает, поэтому без ViewModel: всё хранится в `@AppStorage`.
-/// Пока работают выбор темы и «Показать приветствие», остальное — заглушки.
+/// Данных из репозиториев экран не читает, поэтому без ViewModel: всё хранится в `@AppStorage`,
+/// формат чисел и валюта — в `MoneyFormatSettings` (задача 15).
+/// Работают тема, формат чисел, валюта и «Показать приветствие», остальное — заглушки.
 struct SettingsView: View {
     @AppStorage(AppSettingsKey.appearance) private var appearance: AppearanceMode = .system
     @AppStorage(AppSettingsKey.statsPeriod) private var statsPeriod: StatsPeriod = .month
@@ -12,8 +13,10 @@ struct SettingsView: View {
     @AppStorage(AppSettingsKey.faceID) private var faceID = false
     /// Сброс флага — `ContentView` сразу показывает онбординг (§4.9).
     @AppStorage(AppSettingsKey.hasSeenOnboarding) private var hasSeenOnboarding = false
+    @Environment(MoneyFormatSettings.self) private var formatSettings
 
     var body: some View {
+        @Bindable var formatSettings = formatSettings
         List {
             Section {
                 Picker("Theme", selection: $appearance) {
@@ -36,9 +39,25 @@ struct SettingsView: View {
             } header: { sectionHeader("Statistics") }
 
             Section {
-                stubRow("Currency", value: "Ruble, ₽")
+                Picker("Number format", selection: $formatSettings.numberFormat) {
+                    ForEach(NumberFormatOption.allCases) { option in
+                        Text(verbatim: formatSettings.numberFormatTitle(option)).tag(option)
+                    }
+                }
+                Picker("Currency", selection: $formatSettings.currencyCode) {
+                    ForEach(formatSettings.currencyOptions, id: \.self) { code in
+                        Text(verbatim: formatSettings.currencyTitle(code)).tag(code)
+                    }
+                }
                 stubRow("Month starts on", value: "Day 1")
-            } header: { sectionHeader("Accounting") }
+            } header: {
+                sectionHeader("Accounting")
+            } footer: {
+                // Смена валюты — только символ, без пересчёта (решение владельца 2026-11-21).
+                Text("Changing the currency only changes the symbol. Amounts are not converted.")
+                    .font(Theme.Font.caption)
+                    .foregroundStyle(Theme.Colors.ink2)
+            }
 
             Section {
                 Toggle(isOn: $eveningReminder) {
