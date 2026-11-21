@@ -24,7 +24,7 @@ struct MoneyFormatViewModelTests {
         let account = AccountModel.makeTest()          // счёт в RUB
         let category = CategoryModel.makeTest()
         let entryRepo = MockEntryRepository()
-        let settings = MoneyFormatSettings(locale: TestLocale.ru, currencyCode: "KZT")
+        let settings = MoneyFormatSettings.inMemory(locale: TestLocale.ru, currencyCode: "KZT")
         let vm = makeAddEntry(accounts: [account], categories: [category], entryRepo: entryRepo, settings: settings)
         await vm.load()
         vm.amountString = "150"
@@ -40,7 +40,7 @@ struct MoneyFormatViewModelTests {
         let category = CategoryModel.makeTest()
         let entry = EntryModel.makeTest(type: .expense, amount: 750, from: account, category: category)  // RUB
         let entryRepo = MockEntryRepository()
-        let settings = MoneyFormatSettings(locale: TestLocale.ru, currencyCode: "USD")
+        let settings = MoneyFormatSettings.inMemory(locale: TestLocale.ru, currencyCode: "USD")
         let vm = makeAddEntry(entry: entry, accounts: [account], categories: [category], entryRepo: entryRepo, settings: settings)
         await vm.load()
         await vm.save()
@@ -51,7 +51,7 @@ struct MoneyFormatViewModelTests {
 
     @Test func поле_суммы_и_подписи_в_выбранном_формате_и_сразу_после_смены() async {
         let account = AccountModel.makeTest(initialBalance: Decimal(string: "1234.5")!)
-        let settings = MoneyFormatSettings(locale: TestLocale.ru)
+        let settings = MoneyFormatSettings.inMemory(locale: TestLocale.ru)
         let vm = makeAddEntry(accounts: [account], settings: settings)
         await vm.load()
         vm.amountString = "1234.5"
@@ -63,7 +63,7 @@ struct MoneyFormatViewModelTests {
 
     @Test func новый_счёт_в_валюте_приложения_символ_в_поле_баланса() async {
         let accountRepo = MockAccountRepository()
-        let settings = MoneyFormatSettings(locale: TestLocale.ru, currencyCode: "EUR")
+        let settings = MoneyFormatSettings.inMemory(locale: TestLocale.ru, currencyCode: "EUR")
         let vm = AccountFormViewModel(accountRepo: accountRepo, locale: TestLocale.ru, formatSettings: settings)
         vm.name = "Карта"
         _ = await vm.save()
@@ -73,7 +73,7 @@ struct MoneyFormatViewModelTests {
 
     @Test func онбординг_меняет_валюту_приложения() async {
         let accountRepo = MockAccountRepository()
-        let settings = MoneyFormatSettings(locale: TestLocale.ru)
+        let settings = MoneyFormatSettings.inMemory(locale: TestLocale.ru)
         let vm = OnboardingViewModel(accountRepo: accountRepo, entryRepo: MockEntryRepository(),
                                      locale: TestLocale.ru, formatSettings: settings)
         #expect(vm.currencyCode == "RUB")          // по умолчанию — из региона

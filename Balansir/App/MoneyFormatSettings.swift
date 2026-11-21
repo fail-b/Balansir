@@ -28,9 +28,10 @@ final class MoneyFormatSettings {
     }
 
     /// Без сохранения, с форматом «как в системе» указанной локали — для тестов и значений по умолчанию в VM.
-    convenience init(locale: Locale, currencyCode: String? = nil) {
-        self.init(store: nil, locale: locale)
-        if let currencyCode { self.currencyCode = currencyCode }
+    static func inMemory(locale: Locale, currencyCode: String? = nil) -> MoneyFormatSettings {
+        let settings = MoneyFormatSettings(store: nil, locale: locale)
+        if let currencyCode { settings.currencyCode = currencyCode }
+        return settings
     }
 
     var format: MoneyFormat {

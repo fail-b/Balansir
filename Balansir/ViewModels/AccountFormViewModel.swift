@@ -55,7 +55,7 @@ final class AccountFormViewModel: Identifiable {
 
     init(account: AccountModel? = nil, accountRepo: any AccountRepository, locale: Locale = .current,
          formatSettings: MoneyFormatSettings? = nil) {
-        self.formatSettings = formatSettings ?? MoneyFormatSettings(locale: locale)
+        self.formatSettings = formatSettings ?? MoneyFormatSettings.inMemory(locale: locale)
         self.editingAccount = account
         self.accountRepo = accountRepo
         if let account {

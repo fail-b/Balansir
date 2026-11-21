@@ -23,7 +23,7 @@ final class CounterpartiesViewModel: Identifiable {
         self.counterpartyRepo = counterpartyRepo
         self.entryRepo = entryRepo
         self.locale = locale
-        self.formatSettings = formatSettings ?? MoneyFormatSettings(locale: locale)
+        self.formatSettings = formatSettings ?? MoneyFormatSettings.inMemory(locale: locale)
     }
 
     var totals: DebtService.Totals {

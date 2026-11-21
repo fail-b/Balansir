@@ -39,7 +39,7 @@ final class AddEntryViewModel: Identifiable {
          initialType: EntryType? = nil, initialCounterpartyId: UUID? = nil, locale: Locale = .current,
          formatSettings: MoneyFormatSettings? = nil) {
         self.locale = locale
-        self.formatSettings = formatSettings ?? MoneyFormatSettings(locale: locale)
+        self.formatSettings = formatSettings ?? MoneyFormatSettings.inMemory(locale: locale)
         self.counterpartyRepo = counterpartyRepo
         self.initialType = initialType
         self.initialCounterpartyId = initialCounterpartyId

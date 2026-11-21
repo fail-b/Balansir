@@ -32,7 +32,7 @@ struct MoneyFormatSettingsTests {
     }
 
     @Test func формат_собирается_из_настроек() {
-        let settings = MoneyFormatSettings(locale: TestLocale.en, currencyCode: "EUR")
+        let settings = MoneyFormatSettings.inMemory(locale: TestLocale.en, currencyCode: "EUR")
         settings.numberFormat = .dotComma
         #expect(MoneyFormatter.format(Decimal(string: "1234.5")!, using: settings.format).normalizedSpaces == "1.234,50 €")
     }
@@ -40,6 +40,6 @@ struct MoneyFormatSettingsTests {
     @Test func текущая_валюта_всегда_в_списке() {
         #expect(CurrencyList.options(including: "RUB") == CurrencyList.codes)
         #expect(CurrencyList.options(including: "JPY").first == "JPY")
-        #expect(MoneyFormatSettings(locale: TestLocale.ru, currencyCode: "JPY").currencyOptions.contains("JPY"))
+        #expect(MoneyFormatSettings.inMemory(locale: TestLocale.ru, currencyCode: "JPY").currencyOptions.contains("JPY"))
     }
 }

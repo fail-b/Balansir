@@ -32,7 +32,7 @@ final class OnboardingViewModel: Identifiable {
         self.accountRepo = accountRepo
         self.entryRepo = entryRepo
         self.locale = locale
-        let settings = formatSettings ?? MoneyFormatSettings(locale: locale)
+        let settings = formatSettings ?? MoneyFormatSettings.inMemory(locale: locale)
         self.formatSettings = settings
         self.draft = AccountFormViewModel(accountRepo: accountRepo, locale: locale, formatSettings: settings)
     }

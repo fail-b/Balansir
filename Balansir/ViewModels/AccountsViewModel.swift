@@ -45,7 +45,7 @@ final class AccountsViewModel: Identifiable {
 
     init(accountRepo: any AccountRepository, categoryRepo: any CategoryRepository, entryRepo: any EntryRepository,
          counterpartyRepo: any CounterpartyRepository, formatSettings: MoneyFormatSettings? = nil) {
-        self.formatSettings = formatSettings ?? MoneyFormatSettings(locale: .current)
+        self.formatSettings = formatSettings ?? MoneyFormatSettings.inMemory(locale: .current)
         self.counterpartyRepo = counterpartyRepo
         self.accountRepo = accountRepo
         self.categoryRepo = categoryRepo

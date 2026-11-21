@@ -86,7 +86,7 @@ final class HomeViewModel {
         self.entryRepo = entryRepo
         self.tagRepo = tagRepo
         self.locale = locale
-        self.formatSettings = formatSettings ?? MoneyFormatSettings(locale: locale)
+        self.formatSettings = formatSettings ?? MoneyFormatSettings.inMemory(locale: locale)
     }
 
     var totalBalance: Decimal {
