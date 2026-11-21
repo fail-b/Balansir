@@ -10,6 +10,9 @@ enum AppSettingsKey {
     static let faceID = "faceID"
     /// Онбординг (§4.9) пройден или пропущен. `false` — показать при запуске (или сразу — из Настроек).
     static let hasSeenOnboarding = "hasSeenOnboarding"
+    /// Формат чисел и валюта приложения (задача 15) — читает и пишет `MoneyFormatSettings`.
+    static let numberFormat = "numberFormat"
+    static let currencyCode = "currencyCode"
 }
 
 /// Тема приложения: применяется сразу через `.preferredColorScheme` в `BalansirApp`.

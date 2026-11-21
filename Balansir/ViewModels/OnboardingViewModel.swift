@@ -24,13 +24,28 @@ final class OnboardingViewModel: Identifiable {
 
     /// Локаль названия месяца в демо-карточке (DI: в тестах — явная).
     private let locale: Locale
+    /// Валюта приложения выбирается на шаге счетов (задача 15).
+    private let formatSettings: MoneyFormatSettings
 
-    init(accountRepo: any AccountRepository, entryRepo: any EntryRepository, locale: Locale = .current) {
+    init(accountRepo: any AccountRepository, entryRepo: any EntryRepository, locale: Locale = .current,
+         formatSettings: MoneyFormatSettings? = nil) {
         self.accountRepo = accountRepo
         self.entryRepo = entryRepo
         self.locale = locale
-        self.draft = AccountFormViewModel(accountRepo: accountRepo, locale: locale)
+        let settings = formatSettings ?? MoneyFormatSettings(locale: locale)
+        self.formatSettings = settings
+        self.draft = AccountFormViewModel(accountRepo: accountRepo, locale: locale, formatSettings: settings)
     }
+
+    // MARK: - Валюта приложения (задача 15)
+
+    /// По умолчанию — из региона системы. Меняется до добавления счетов, но и после — только символ.
+    var currencyCode: String {
+        get { formatSettings.currencyCode }
+        set { formatSettings.currencyCode = newValue }
+    }
+    var currencyOptions: [String] { formatSettings.currencyOptions }
+    func currencyTitle(_ code: String) -> String { formatSettings.currencyTitle(code) }
 
     // MARK: - Показ при запуске
 
@@ -93,7 +108,7 @@ final class OnboardingViewModel: Identifiable {
             return
         }
         addedAccounts.append(saved)
-        draft = AccountFormViewModel(accountRepo: accountRepo, locale: locale)
+        draft = AccountFormViewModel(accountRepo: accountRepo, locale: locale, formatSettings: formatSettings)
     }
 
     /// ✕ у добавленного счёта — мягкое скрытие (операций у него ещё нет).
@@ -131,7 +146,7 @@ final class OnboardingViewModel: Identifiable {
                     id: UUID(),
                     name: Self.defaultAccountName,
                     initialBalance: 0,
-                    currency: "RUB",
+                    currency: formatSettings.currencyCode,
                     colorHex: Self.defaultAccountColorHex,
                     iconName: Self.defaultAccountType.defaultIcon,
                     accountType: Self.defaultAccountType,

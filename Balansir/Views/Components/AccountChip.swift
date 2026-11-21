@@ -3,6 +3,8 @@ import SwiftUI
 /// Двухстрочная карточка счёта в карусели-фильтре на Главной (§4.1.3):
 /// метка + название, под ним текущий баланс в компактном формате.
 struct AccountChip: View {
+    /// Формат чисел и валюта приложения (задача 15).
+    @Environment(\.moneyFormat) private var moneyFormat
     let title: String
     /// Цвет метки счёта (данные, `colorHex`). У «Все» метки нет.
     let colorHex: String?
@@ -27,7 +29,7 @@ struct AccountChip: View {
                         .truncationMode(.tail)
                         .foregroundStyle(titleColor)
                 }
-                Text(isDebt ? MoneyFormatter.compactDebt(balance) : MoneyFormatter.compact(balance))
+                Text(isDebt ? MoneyFormatter.compactDebt(balance, using: moneyFormat) : MoneyFormatter.compact(balance, using: moneyFormat))
                     .font(Theme.Font.caption)
                     .monospacedDigit()
                     .foregroundStyle(balanceColor)
@@ -62,7 +64,7 @@ struct AccountChip: View {
 
     /// VoiceOver: «Название, баланс −N ₽» — символ валюты и минус VoiceOver читает словами языка.
     private var accessibilityLabel: String {
-        if isDebt { return String(localized: "\(title), debt \(MoneyFormatter.debt(balance))") }
-        return String(localized: "\(title), balance \(MoneyFormatter.balance(balance))")
+        if isDebt { return String(localized: "\(title), debt \(MoneyFormatter.debt(balance, using: moneyFormat))") }
+        return String(localized: "\(title), balance \(MoneyFormatter.balance(balance, using: moneyFormat))")
     }
 }

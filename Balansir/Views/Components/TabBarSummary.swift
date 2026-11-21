@@ -4,6 +4,8 @@ import SwiftUI
 /// Две колонки «подпись над суммой»: основная слева, вторая справа.
 /// Стекло и форму капсулы рисует система — здесь только содержимое.
 struct TabBarSummary: View {
+    /// Формат чисел и валюта приложения (задача 15).
+    @Environment(\.moneyFormat) private var moneyFormat
     let selectedTab: AppTab
     let homeVM: HomeViewModel
 
@@ -28,11 +30,11 @@ struct TabBarSummary: View {
                 SummaryColumn(label: homeVM.currentMonthName, value: expenseString(homeVM.monthExpense), isPrimary: false)
             }
         case .statistics:
-            SummaryColumn(label: homeVM.currentMonthName, value: MoneyFormatter.format(homeVM.monthExpense), isPrimary: true)
+            SummaryColumn(label: homeVM.currentMonthName, value: MoneyFormatter.format(homeVM.monthExpense, using: moneyFormat), isPrimary: true)
             Spacer(minLength: Theme.Spacing.s)
-            SummaryColumn(label: String(localized: "Per day"), value: MoneyFormatter.format(homeVM.monthDailyAverage), isPrimary: false)
+            SummaryColumn(label: String(localized: "Per day"), value: MoneyFormatter.format(homeVM.monthDailyAverage, using: moneyFormat), isPrimary: false)
         case .accounts:
-            SummaryColumn(label: String(localized: "Total balance"), value: MoneyFormatter.balance(homeVM.totalBalance), isPrimary: true)
+            SummaryColumn(label: String(localized: "Total balance"), value: MoneyFormatter.balance(homeVM.totalBalance, using: moneyFormat), isPrimary: true)
             Spacer(minLength: 0)
         }
     }
@@ -42,7 +44,7 @@ struct TabBarSummary: View {
     }
 
     private func expenseString(_ amount: Decimal) -> String {
-        "\u{2212}\(MoneyFormatter.format(amount))"
+        "\u{2212}\(MoneyFormatter.format(amount, using: moneyFormat))"
     }
 
 }

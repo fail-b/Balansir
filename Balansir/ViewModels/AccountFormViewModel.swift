@@ -50,11 +50,12 @@ final class AccountFormViewModel: Identifiable {
     private let editingAccount: AccountModel?
     private let accountRepo: any AccountRepository
 
-    /// Локаль разделителей в поле «Баланс» (DI: в тестах — явная).
-    private let locale: Locale
+    /// Формат чисел и валюта приложения (задача 15): разделители и символ в поле «Баланс».
+    private let formatSettings: MoneyFormatSettings
 
-    init(account: AccountModel? = nil, accountRepo: any AccountRepository, locale: Locale = .current) {
-        self.locale = locale
+    init(account: AccountModel? = nil, accountRepo: any AccountRepository, locale: Locale = .current,
+         formatSettings: MoneyFormatSettings? = nil) {
+        self.formatSettings = formatSettings ?? MoneyFormatSettings(locale: locale)
         self.editingAccount = account
         self.accountRepo = accountRepo
         if let account {
@@ -85,7 +86,9 @@ final class AccountFormViewModel: Identifiable {
     // MARK: - Баланс
 
     var initialBalance: Decimal { balanceInput.value }
-    var formattedBalance: String { balanceInput.formatted(locale: locale) }
+    var formattedBalance: String { balanceInput.formatted(using: formatSettings.format) }
+    /// Символ валюты приложения в поле «Баланс».
+    var currencySymbol: String { MoneyFormatter.symbol(formatSettings.format) }
     var isBalanceEmpty: Bool { balanceInput.isEmpty }
 
     func press(_ key: NumpadKey) {
@@ -128,7 +131,7 @@ final class AccountFormViewModel: Identifiable {
                 id: editingAccount?.id ?? UUID(),
                 name: trimmedName,
                 initialBalance: initialBalance,
-                currency: editingAccount?.currency ?? "RUB",
+                currency: editingAccount?.currency ?? formatSettings.currencyCode,
                 colorHex: selectedColorHex,
                 iconName: iconName,
                 accountType: accountType,

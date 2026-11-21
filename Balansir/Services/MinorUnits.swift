@@ -2,7 +2,8 @@ import Foundation
 
 /// Перевод сумм между `Decimal` (domain) и целым числом минимальных единиц валюты (хранение, Core Data v4):
 /// 311,06 ₽ ↔ 31106. Число знаков после запятой — по ISO 4217 (у иены 0, у динара Кувейта 3, у остальных 2).
-enum MinorUnits {
+/// `nonisolated`: чистые функции, нужны и вне MainActor (`MoneyFormat`).
+nonisolated enum MinorUnits {
     /// Валюты без дробной части по ISO 4217.
     private static let zeroDigitCurrencies: Set<String> = [
         "BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG",

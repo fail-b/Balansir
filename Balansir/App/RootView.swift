@@ -10,6 +10,7 @@ struct RootView: View {
     let entryRepo: any EntryRepository
     let tagRepo: any TagRepository
     let counterpartyRepo: any CounterpartyRepository
+    let formatSettings: MoneyFormatSettings
 
     var body: some View {
         ZStack {
@@ -19,6 +20,7 @@ struct RootView: View {
                 entryRepo: entryRepo,
                 tagRepo: tagRepo,
                 counterpartyRepo: counterpartyRepo,
+                formatSettings: formatSettings,
                 isLaunchFinished: !launchVM.isSplashVisible
             )
             .accessibilityHidden(launchVM.isSplashVisible)

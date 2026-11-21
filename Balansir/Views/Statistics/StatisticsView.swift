@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct StatisticsView: View {
+    /// Формат чисел и валюта приложения (задача 15).
+    @Environment(\.moneyFormat) private var moneyFormat
     @Bindable var viewModel: StatisticsViewModel
     @Binding var isScrolled: Bool
 
@@ -42,11 +44,11 @@ struct StatisticsView: View {
                 Text(viewModel.monthTitle)
                     .font(Theme.Font.caption)
                     .foregroundStyle(Theme.Colors.ink2)
-                Text(MoneyFormatter.format(viewModel.monthExpense))
+                Text(MoneyFormatter.format(viewModel.monthExpense, using: moneyFormat))
                     .font(Theme.Font.heroAmount)
                     .tracking(Theme.Font.Tracking.heroAmount)
                     .foregroundStyle(Theme.Colors.ink)
-                Text("Avg. \(MoneyFormatter.format(viewModel.dailyAverage)) per day")
+                Text("Avg. \(MoneyFormatter.format(viewModel.dailyAverage, using: moneyFormat)) per day")
                     .font(Theme.Font.caption)
                     .foregroundStyle(Theme.Colors.ink2)
             }

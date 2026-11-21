@@ -108,7 +108,7 @@ struct AccountFormFields: View {
                     .foregroundStyle(viewModel.isBalanceEmpty ? Theme.Colors.ink2 : Theme.Colors.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(Theme.Size.summaryMinScale)
-                Text(MoneyFormatter.symbol(for: "RUB"))
+                Text(viewModel.currencySymbol)
                     .font(Theme.Font.body)
                     .foregroundStyle(Theme.Colors.ink2)
             }
@@ -124,6 +124,6 @@ struct AccountFormFields: View {
             .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.balanceField))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Balance \(viewModel.formattedBalance) \(MoneyFormatter.symbol(for: "RUB"))")
+        .accessibilityLabel("Balance \(viewModel.formattedBalance) \(viewModel.currencySymbol)")
     }
 }

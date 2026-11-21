@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct HomeView: View {
+    /// Формат чисел и валюта приложения (задача 15).
+    @Environment(\.moneyFormat) private var moneyFormat
     @Bindable var viewModel: HomeViewModel
     @Binding var selectedTab: AppTab
     @Binding var isScrolled: Bool
@@ -275,7 +277,7 @@ struct HomeView: View {
                 Text("Owed to you")
                     .font(Theme.Font.caption)
                     .foregroundStyle(Theme.Colors.ink2)
-                Text(MoneyFormatter.format(totals.owedToMe))
+                Text(MoneyFormatter.format(totals.owedToMe, using: moneyFormat))
                     .font(Theme.Font.heroAmount)
                     .tracking(Theme.Font.Tracking.heroAmount)
                     .foregroundStyle(Theme.Colors.debtOwedToMe)
@@ -287,7 +289,7 @@ struct HomeView: View {
                 Text("You owe")
                     .font(Theme.Font.caption)
                     .foregroundStyle(Theme.Colors.ink2)
-                Text(MoneyFormatter.format(totals.iOwe))
+                Text(MoneyFormatter.format(totals.iOwe, using: moneyFormat))
                     .font(Theme.Font.headline)
                     .monospacedDigit()
                     .foregroundStyle(Theme.Colors.debtIOwe)
@@ -312,7 +314,7 @@ struct HomeView: View {
                         Text(viewModel.heroExpenseTitle)
                             .font(Theme.Font.caption)
                             .foregroundStyle(Theme.Colors.ink2)
-                        Text(MoneyFormatter.format(viewModel.heroExpense))
+                        Text(MoneyFormatter.format(viewModel.heroExpense, using: moneyFormat))
                             .font(Theme.Font.heroAmount)
                             .tracking(Theme.Font.Tracking.heroAmount)
                             .foregroundStyle(Theme.Colors.ink)
@@ -322,7 +324,7 @@ struct HomeView: View {
                         Text(viewModel.heroIncomeTitle)
                             .font(Theme.Font.caption)
                             .foregroundStyle(Theme.Colors.ink2)
-                        Text(verbatim: "+\(MoneyFormatter.format(viewModel.heroIncome))")
+                        Text(verbatim: "+\(MoneyFormatter.format(viewModel.heroIncome, using: moneyFormat))")
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(Theme.Colors.income)
                     }

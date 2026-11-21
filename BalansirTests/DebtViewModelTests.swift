@@ -111,7 +111,7 @@ struct AddEntryDebtTests {
         )
         env.vm.selectCounterparty(inga)
         #expect(env.vm.selectedCounterpartyDebt == 500)
-        let amount = MoneyFormatter.debt(500, locale: TestLocale.ru)
+        let amount = MoneyFormatter.debt(500, using: .test(TestLocale.ru))
         #expect(env.vm.counterpartyHint == String(localized: "Owed to you \(amount)"))
         env.vm.selectCounterparty(mom)
         #expect(env.vm.selectedCounterpartyDebt == -1000)

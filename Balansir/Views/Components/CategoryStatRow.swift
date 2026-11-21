@@ -3,6 +3,8 @@ import SwiftUI
 /// Строка «По категориям» (§4.4): точка · название · % · сумма, под ней прогресс
 /// относительно самой большой категории.
 struct CategoryStatRow: View {
+    /// Формат чисел и валюта приложения (задача 15).
+    @Environment(\.moneyFormat) private var moneyFormat
     let stat: CategoryStat
 
     private var color: Color {
@@ -27,7 +29,7 @@ struct CategoryStatRow: View {
                     Text(stat.percent, format: .percent)
                         .font(Theme.Font.body.monospacedDigit())
                         .foregroundStyle(Theme.Colors.ink2)
-                    Text(MoneyFormatter.format(stat.total))
+                    Text(MoneyFormatter.format(stat.total, using: moneyFormat))
                         .font(Theme.Font.bodyAmount)
                         .foregroundStyle(Theme.Colors.ink)
                         .lineLimit(1)

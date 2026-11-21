@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Шаг 1 онбординга (§4.9): пример hero-карточки, «Balansir», описание, «Начать».
 struct OnboardingIntroStep: View {
+    /// Формат чисел и валюта приложения (задача 15).
+    @Environment(\.moneyFormat) private var moneyFormat
     let viewModel: OnboardingViewModel
 
     var body: some View {
@@ -32,13 +34,13 @@ struct OnboardingIntroStep: View {
                     Text(viewModel.demoTitle)
                         .font(Theme.Font.caption)
                         .foregroundStyle(Theme.Colors.ink2)
-                    Text(MoneyFormatter.format(viewModel.demoExpense))
+                    Text(MoneyFormatter.format(viewModel.demoExpense, using: moneyFormat))
                         .font(Theme.Font.heroAmount)
                         .tracking(Theme.Font.Tracking.heroAmount)
                         .foregroundStyle(Theme.Colors.ink)
                 }
                 Spacer()
-                Text(verbatim: "+\(MoneyFormatter.format(viewModel.demoIncome))")
+                Text(verbatim: "+\(MoneyFormatter.format(viewModel.demoIncome, using: moneyFormat))")
                     .font(Theme.Font.bodyAmount)
                     .foregroundStyle(Theme.Colors.income)
             }

@@ -27,13 +27,16 @@ struct ContentView: View {
          entryRepo: any EntryRepository,
          tagRepo: any TagRepository,
          counterpartyRepo: any CounterpartyRepository,
+         formatSettings: MoneyFormatSettings,
          isLaunchFinished: Bool = true) {
         self.isLaunchFinished = isLaunchFinished
         _homeVM = State(wrappedValue: HomeViewModel(accountRepo: accountRepo, categoryRepo: categoryRepo, entryRepo: entryRepo,
-                                                       tagRepo: tagRepo, counterpartyRepo: counterpartyRepo))
+                                                       tagRepo: tagRepo, counterpartyRepo: counterpartyRepo,
+                                                       formatSettings: formatSettings))
         _statisticsVM = State(wrappedValue: StatisticsViewModel(entryRepo: entryRepo))
         _accountsVM = State(wrappedValue: AccountsViewModel(accountRepo: accountRepo, categoryRepo: categoryRepo, entryRepo: entryRepo,
-                                                               counterpartyRepo: counterpartyRepo))
+                                                               counterpartyRepo: counterpartyRepo,
+                                                               formatSettings: formatSettings))
     }
 
     var body: some View {

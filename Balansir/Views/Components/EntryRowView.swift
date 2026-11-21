@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct EntryRow: View {
+    /// Формат чисел и валюта приложения (задача 15).
+    @Environment(\.moneyFormat) private var moneyFormat
     let entry: EntryModel
     var isLast: Bool = false
     /// Тап по чипу тега (поиск по тегу на Главной). nil — чипы не нажимаются.
@@ -89,7 +91,7 @@ struct EntryRow: View {
     }
 
     private var amountString: String {
-        let formatted = MoneyFormatter.format(entry.amount, currency: entry.currency)
+        let formatted = MoneyFormatter.format(entry.amount, using: moneyFormat)
         switch entry.type {
         case .expense: return "\u{2212}\(formatted)"
         case .income: return "+\(formatted)"

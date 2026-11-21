@@ -7,6 +7,13 @@ enum TestLocale {
     static let de = Locale(identifier: "de_DE")
 }
 
+extension MoneyFormat {
+    /// Формат денег для тестов (задача 15): по умолчанию «как в системе» явной локали, валюта ₽.
+    static func test(_ locale: Locale, currency: String = "RUB", option: NumberFormatOption = .system) -> MoneyFormat {
+        MoneyFormat(option: option, currencyCode: currency, locale: locale)
+    }
+}
+
 extension String {
     /// Неразрывные пробелы (U+00A0, U+202F), которые ставит ICU, → обычный пробел.
     /// Так ожидаемые строки в тестах читаются глазами и не ломаются от смены пробела в новой iOS.

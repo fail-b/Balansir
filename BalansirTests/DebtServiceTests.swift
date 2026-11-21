@@ -90,9 +90,9 @@ struct DebtServiceTests {
     // MARK: - Формат
 
     @Test func формат_долга_со_знаком() {
-        #expect(MoneyFormatter.debt(500, locale: TestLocale.ru).normalizedSpaces == "+500 ₽")
-        #expect(MoneyFormatter.debt(-177219, locale: TestLocale.ru).normalizedSpaces == "\u{2212}177 219 ₽")
-        #expect(MoneyFormatter.debt(0, locale: TestLocale.ru).normalizedSpaces == "0 ₽")
-        #expect(MoneyFormatter.compactDebt(-1_200_000, locale: TestLocale.ru).normalizedSpaces == "\u{2212}1,2 млн ₽")
+        #expect(MoneyFormatter.debt(500, using: .test(TestLocale.ru)).normalizedSpaces == "+500 ₽")
+        #expect(MoneyFormatter.debt(-177219, using: .test(TestLocale.ru)).normalizedSpaces == "\u{2212}177 219 ₽")
+        #expect(MoneyFormatter.debt(0, using: .test(TestLocale.ru)).normalizedSpaces == "0 ₽")
+        #expect(MoneyFormatter.compactDebt(-1_200_000, using: .test(TestLocale.ru)).normalizedSpaces == "\u{2212}1,2 млн ₽")
     }
 }

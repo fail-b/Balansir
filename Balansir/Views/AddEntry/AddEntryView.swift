@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct AddEntryView: View {
+    /// Формат чисел и валюта приложения (задача 15).
+    @Environment(\.moneyFormat) private var moneyFormat
     @Bindable var viewModel: AddEntryViewModel
     @Environment(\.dismiss) private var dismiss
 
@@ -559,7 +561,7 @@ struct AddEntryView: View {
             title: title,
             accounts: viewModel.accounts,
             selectedId: selectedId,
-            balanceText: { MoneyFormatter.format(viewModel.balance(for: $0), currency: $0.currency) },
+            balanceText: { MoneyFormatter.format(viewModel.balance(for: $0), using: moneyFormat) },
             onSelect: { account in
                 if target == .from { viewModel.selectedAccount = account } else { viewModel.selectedToAccount = account }
                 if !path.isEmpty { path.removeLast() }

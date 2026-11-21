@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Вкладка «Счета» (§4.5): «Всего на счетах», список счетов, «+ Добавить счёт», категории.
 struct AccountsView: View {
+    /// Формат чисел и валюта приложения (задача 15).
+    @Environment(\.moneyFormat) private var moneyFormat
     @Bindable var viewModel: AccountsViewModel
     @Binding var isScrolled: Bool
     /// Тап по счёту → Главная с фильтром по нему (обрабатывает `ContentView`).
@@ -95,7 +97,7 @@ struct AccountsView: View {
             Text("Total balance")
                 .font(Theme.Font.caption)
                 .foregroundStyle(Theme.Colors.ink2)
-            Text(MoneyFormatter.balance(viewModel.totalBalance))
+            Text(MoneyFormatter.balance(viewModel.totalBalance, using: moneyFormat))
                 .font(Theme.Font.heroAmount)
                 .tracking(Theme.Font.Tracking.heroAmount)
                 .foregroundStyle(Theme.Colors.ink)
@@ -176,7 +178,7 @@ struct AccountsView: View {
                         .foregroundStyle(Theme.Colors.ink2)
                 }
                 Spacer(minLength: Theme.Spacing.s)
-                Text(MoneyFormatter.debt(net))
+                Text(MoneyFormatter.debt(net, using: moneyFormat))
                     .font(Theme.Font.rowAmount)
                     .monospacedDigit()
                     .foregroundStyle(Theme.debtColor(for: net))

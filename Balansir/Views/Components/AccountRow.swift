@@ -3,6 +3,8 @@ import SwiftUI
 /// Строка счёта на вкладке «Счета» (§4.5): цветная карточка · имя и тип · баланс.
 /// Номера карты в модели нет — в подписи только тип (§6).
 struct AccountRow: View {
+    /// Формат чисел и валюта приложения (задача 15).
+    @Environment(\.moneyFormat) private var moneyFormat
     let account: AccountModel
     let balance: Decimal
 
@@ -23,7 +25,7 @@ struct AccountRow: View {
                     .foregroundStyle(Theme.Colors.ink2)
             }
             Spacer(minLength: Theme.Spacing.s)
-            Text(MoneyFormatter.balance(balance, currency: account.currency))
+            Text(MoneyFormatter.balance(balance, using: moneyFormat))
                 .font(Theme.Font.rowAmount)
                 .monospacedDigit()
                 .foregroundStyle(balance < 0 ? Theme.Colors.negativeBalance : Theme.Colors.ink)

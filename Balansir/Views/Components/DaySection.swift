@@ -3,6 +3,8 @@ import SwiftUI
 /// Группа операций за один день: заголовок (день + сумма расходов справа)
 /// и карточка со строками операций. Используется на Главной и в Операциях.
 struct DaySection: View {
+    /// Формат чисел и валюта приложения (задача 15).
+    @Environment(\.moneyFormat) private var moneyFormat
     let group: DayGroup
     /// Открытая свайпом строка ленты — одна на всю ленту.
     @Binding var openRowId: UUID?
@@ -20,7 +22,7 @@ struct DaySection: View {
                     .foregroundStyle(Theme.Colors.ink)
                 Spacer()
                 if group.dayExpense > 0 {
-                    Text(verbatim: "\u{2212}\(MoneyFormatter.format(group.dayExpense))")
+                    Text(verbatim: "\u{2212}\(MoneyFormatter.format(group.dayExpense, using: moneyFormat))")
                         .font(Theme.Font.sectionTitle)
                         .foregroundStyle(Theme.Colors.ink2)
                 }

@@ -36,13 +36,16 @@ final class AccountsViewModel: Identifiable {
     private let categoryRepo: any CategoryRepository
     private let entryRepo: any EntryRepository
     private let counterpartyRepo: any CounterpartyRepository
+    /// Формат чисел и валюта приложения (задача 15); передаётся дочерним VM.
+    private let formatSettings: MoneyFormatSettings
 
     /// Контрагенты (без удалённых) и их долги — для карточки «Долги» (§4.11).
     private(set) var counterparties: [CounterpartyModel] = []
     private var debtBalances: [UUID: Decimal] = [:]
 
     init(accountRepo: any AccountRepository, categoryRepo: any CategoryRepository, entryRepo: any EntryRepository,
-         counterpartyRepo: any CounterpartyRepository) {
+         counterpartyRepo: any CounterpartyRepository, formatSettings: MoneyFormatSettings? = nil) {
+        self.formatSettings = formatSettings ?? MoneyFormatSettings(locale: .current)
         self.counterpartyRepo = counterpartyRepo
         self.accountRepo = accountRepo
         self.categoryRepo = categoryRepo
@@ -138,12 +141,12 @@ final class AccountsViewModel: Identifiable {
     }
 
     func makeAccountFormViewModel(for account: AccountModel?) -> AccountFormViewModel {
-        AccountFormViewModel(account: account, accountRepo: accountRepo)
+        AccountFormViewModel(account: account, accountRepo: accountRepo, formatSettings: formatSettings)
     }
 
     /// Модальный экран «Контрагенты» (тап по карточке «Долги»).
     func makeCounterpartiesViewModel() -> CounterpartiesViewModel {
-        CounterpartiesViewModel(counterpartyRepo: counterpartyRepo, entryRepo: entryRepo)
+        CounterpartiesViewModel(counterpartyRepo: counterpartyRepo, entryRepo: entryRepo, formatSettings: formatSettings)
     }
 
     func makeCategoryFormViewModel(for category: CategoryModel?) -> CategoryFormViewModel {

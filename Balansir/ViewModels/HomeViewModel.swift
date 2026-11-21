@@ -66,34 +66,27 @@ final class HomeViewModel {
     /// Последняя удалённая операция — пока видна плашка «Удалено · Отменить» (§4.2).
     private(set) var recentlyDeleted: EntryModel?
 
-    // Строка суммы для числового поиска: без разделителей тысяч, десятичный разделитель локали,
-    // без хвостовых нулей («2400,5» в ru, «2400.5» в en).
-    private let amountSearchFormatter: NumberFormatter
-
     private let accountRepo: any AccountRepository
     private let categoryRepo: any CategoryRepository
     private let entryRepo: any EntryRepository
     /// Только для шита операции (`makeAddEntryViewModel`); теги ленты приходят в `EntryModel.tags`.
     private let tagRepo: any TagRepository
     private let counterpartyRepo: any CounterpartyRepository
-    /// Локаль названий месяцев и чисел в поиске (DI: в тестах — явная).
+    /// Локаль названий месяцев и нормализации поиска (DI: в тестах — явная).
     private let locale: Locale
+    /// Формат чисел и валюта приложения (задача 15); передаётся дочерним VM.
+    private let formatSettings: MoneyFormatSettings
 
     init(accountRepo: any AccountRepository, categoryRepo: any CategoryRepository, entryRepo: any EntryRepository,
-         tagRepo: any TagRepository, counterpartyRepo: any CounterpartyRepository, locale: Locale = .current) {
+         tagRepo: any TagRepository, counterpartyRepo: any CounterpartyRepository, locale: Locale = .current,
+         formatSettings: MoneyFormatSettings? = nil) {
         self.accountRepo = accountRepo
         self.counterpartyRepo = counterpartyRepo
         self.categoryRepo = categoryRepo
         self.entryRepo = entryRepo
         self.tagRepo = tagRepo
         self.locale = locale
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.locale = locale
-        f.usesGroupingSeparator = false
-        f.minimumFractionDigits = 0
-        f.maximumFractionDigits = 2
-        amountSearchFormatter = f
+        self.formatSettings = formatSettings ?? MoneyFormatSettings(locale: locale)
     }
 
     var totalBalance: Decimal {
@@ -297,7 +290,7 @@ final class HomeViewModel {
 
         let needle = normalize(query)
         if tagsOnly { return byAccount.filter { tagMatches($0, needle: needle) } }
-        let numericNeedle = isNumericQuery(query) ? query.replacingOccurrences(of: " ", with: "") : nil
+        let numericNeedle = isNumericQuery(query) ? Self.numericNeedle(from: query) : nil
         return byAccount.filter { entry in
             textMatches(entry, needle: needle)
                 || (numericNeedle.map { amountMatches(entry, numericNeedle: $0) } ?? false)
@@ -330,10 +323,15 @@ final class HomeViewModel {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: locale)
     }
 
-    // Запрос числовой, если состоит только из цифр, пробелов и десятичного разделителя локали.
+    // Запрос числовой, если состоит только из цифр, пробелов и десятичного разделителя.
+    // Разделитель — любой из «,» и «.»: клавиатура iOS даёт свой, а не выбранный в Настройках.
     private func isNumericQuery(_ query: String) -> Bool {
-        let separator = Character(locale.decimalSeparator ?? ",")
-        return !query.isEmpty && query.allSatisfy { $0.isNumber || $0 == " " || $0 == separator }
+        !query.isEmpty && query.allSatisfy { $0.isNumber || $0 == " " || $0 == "," || $0 == "." }
+    }
+
+    /// «2 400,5» → «2400.5»: без пробелов, разделитель — «.», как в `stringValue` суммы.
+    private static func numericNeedle(from query: String) -> String {
+        query.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: ",", with: ".")
     }
 
     private func tagMatches(_ entry: EntryModel, needle: String) -> Bool {
@@ -351,10 +349,10 @@ final class HomeViewModel {
         return fields.contains { normalize($0).contains(needle) }
     }
 
-    // Числовой поиск по сумме: сравнение по префиксу строки суммы без разделителей.
+    // Числовой поиск по сумме: сравнение по префиксу строки суммы без группировки
+    // и хвостовых нулей («2400.5»; `stringValue` не зависит от локали).
     private func amountMatches(_ entry: EntryModel, numericNeedle: String) -> Bool {
-        let amountString = amountSearchFormatter.string(from: entry.amount as NSDecimalNumber) ?? ""
-        return amountString.hasPrefix(numericNeedle)
+        NSDecimalNumber(decimal: entry.amount).stringValue.hasPrefix(numericNeedle)
     }
 
     var heroSegments: [CategorySegment] {
@@ -454,14 +452,14 @@ final class HomeViewModel {
                                  tagRepo: tagRepo, counterpartyRepo: counterpartyRepo,
                                  initialType: debtMode ? .debt : nil,
                                  initialCounterpartyId: debtMode ? selectedCounterpartyId : nil,
-                                 locale: locale)
+                                 locale: locale, formatSettings: formatSettings)
     }
 
     func makeAccountFormViewModel(for account: AccountModel? = nil) -> AccountFormViewModel {
-        AccountFormViewModel(account: account, accountRepo: accountRepo, locale: locale)
+        AccountFormViewModel(account: account, accountRepo: accountRepo, locale: locale, formatSettings: formatSettings)
     }
 
     func makeOnboardingViewModel() -> OnboardingViewModel {
-        OnboardingViewModel(accountRepo: accountRepo, entryRepo: entryRepo, locale: locale)
+        OnboardingViewModel(accountRepo: accountRepo, entryRepo: entryRepo, locale: locale, formatSettings: formatSettings)
     }
 }

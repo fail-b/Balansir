@@ -15,11 +15,15 @@ final class CounterpartiesViewModel: Identifiable {
     private let counterpartyRepo: any CounterpartyRepository
     private let entryRepo: any EntryRepository
     private let locale: Locale
+    /// Формат чисел и валюта приложения (задача 15).
+    private let formatSettings: MoneyFormatSettings
 
-    init(counterpartyRepo: any CounterpartyRepository, entryRepo: any EntryRepository, locale: Locale = .current) {
+    init(counterpartyRepo: any CounterpartyRepository, entryRepo: any EntryRepository, locale: Locale = .current,
+         formatSettings: MoneyFormatSettings? = nil) {
         self.counterpartyRepo = counterpartyRepo
         self.entryRepo = entryRepo
         self.locale = locale
+        self.formatSettings = formatSettings ?? MoneyFormatSettings(locale: locale)
     }
 
     var totals: DebtService.Totals {
@@ -57,7 +61,7 @@ final class CounterpartiesViewModel: Identifiable {
     /// Текст подтверждения: «Долг +500 ₽ останется в истории операций, но пропадёт из итогов.»
     var pendingDeletionMessage: String {
         guard let counterparty = pendingDeletion else { return "" }
-        let amount = MoneyFormatter.debt(debt(for: counterparty), locale: locale)
+        let amount = MoneyFormatter.debt(debt(for: counterparty), using: formatSettings.format)
         return String(localized: "The debt of \(amount) will stay in the transaction history but will no longer count in totals.")
     }
 

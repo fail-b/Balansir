@@ -12,7 +12,7 @@ enum NumpadKey: Hashable {
 
 /// Ввод суммы с цифровой клавиатуры — общая логика без UI для шита операции (§4.7)
 /// и поля «Баланс» в шите счёта (§4.6).
-/// Модуль хранится строкой с разделителем «.» (для `Decimal`), разделитель локали — только на экране.
+/// Модуль хранится строкой с разделителем «.» (для `Decimal`), разделитель формата чисел — только на экране.
 struct AmountInput {
     static let maxIntegerDigits = 9
     static let maxFractionDigits = 2
@@ -65,12 +65,12 @@ struct AmountInput {
     /// Ничего не введено (показывается серым «0»).
     var isEmpty: Bool { magnitude == "0" && !isNegative }
 
-    /// Для показа: «−1 234 567,5» (ru), «−1,234,567.5» (en). Разделители — из локали.
-    func formatted(locale: Locale) -> String {
+    /// Для показа: «−1 234 567,5» / «−1,234,567.5». Разделители — из выбранного формата чисел (задача 15).
+    func formatted(using format: MoneyFormat) -> String {
         let parts = magnitude.split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false)
-        var result = (isNegative ? "\u{2212}" : "") + Self.groupThousands(String(parts[0]), locale: locale)
+        var result = (isNegative ? "\u{2212}" : "") + MoneyFormatter.group(String(parts[0]), separator: format.groupingSeparator)
         if magnitude.contains(".") {
-            result += (locale.decimalSeparator ?? ".") + (parts.count > 1 ? String(parts[1]) : "")
+            result += format.decimalSeparator + (parts.count > 1 ? String(parts[1]) : "")
         }
         return result
     }
@@ -104,10 +104,5 @@ struct AmountInput {
             guard allowsNegative, magnitude == "0" else { return }
             isNegative = true
         }
-    }
-
-    private static func groupThousands(_ digits: String, locale: Locale) -> String {
-        guard let number = Int(digits) else { return digits }
-        return number.formatted(.number.locale(locale).grouping(.automatic))
     }
 }

@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Модальный экран «Контрагенты» (§4.11): сводка долгов, список, добавление, изменение, удаление.
 struct CounterpartiesView: View {
+    /// Формат чисел и валюта приложения (задача 15).
+    @Environment(\.moneyFormat) private var moneyFormat
     @Bindable var viewModel: CounterpartiesViewModel
     @Environment(\.dismiss) private var dismiss
 
@@ -119,7 +121,7 @@ struct CounterpartiesView: View {
                 .foregroundStyle(Theme.Colors.ink)
                 .lineLimit(1)
             Spacer(minLength: Theme.Spacing.s)
-            Text(MoneyFormatter.debt(debt))
+            Text(MoneyFormatter.debt(debt, using: moneyFormat))
                 .font(Theme.Font.rowAmount)
                 .monospacedDigit()
                 .foregroundStyle(Theme.debtColor(for: debt))
@@ -134,6 +136,8 @@ struct CounterpartiesView: View {
 
 /// Сводка «Вам должны · Вы должны» (§4.11).
 struct DebtTotalsCard: View {
+    /// Формат чисел и валюта приложения (задача 15).
+    @Environment(\.moneyFormat) private var moneyFormat
     let totals: DebtService.Totals
 
     var body: some View {
@@ -153,7 +157,7 @@ struct DebtTotalsCard: View {
             Text(title)
                 .font(Theme.Font.caption)
                 .foregroundStyle(Theme.Colors.ink2)
-            Text(MoneyFormatter.format(amount))
+            Text(MoneyFormatter.format(amount, using: moneyFormat))
                 .font(Theme.Font.bodyAmount)
                 .foregroundStyle(color)
                 .lineLimit(1)

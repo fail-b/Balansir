@@ -28,13 +28,18 @@ final class AddEntryViewModel: Identifiable {
     private let initialType: EntryType?
     private let initialCounterpartyId: UUID?
 
-    /// Локаль разделителей в поле суммы и сумм в подписях счетов (DI: в тестах — явная).
+    /// Локаль сравнения имён тегов и контрагентов (DI: в тестах — явная).
     private let locale: Locale
+    /// Формат чисел и валюта приложения (задача 15).
+    private let formatSettings: MoneyFormatSettings
+    private var moneyFormat: MoneyFormat { formatSettings.format }
 
     init(entry: EntryModel? = nil, accountRepo: any AccountRepository, categoryRepo: any CategoryRepository, entryRepo: any EntryRepository,
          tagRepo: any TagRepository, counterpartyRepo: any CounterpartyRepository,
-         initialType: EntryType? = nil, initialCounterpartyId: UUID? = nil, locale: Locale = .current) {
+         initialType: EntryType? = nil, initialCounterpartyId: UUID? = nil, locale: Locale = .current,
+         formatSettings: MoneyFormatSettings? = nil) {
         self.locale = locale
+        self.formatSettings = formatSettings ?? MoneyFormatSettings(locale: locale)
         self.counterpartyRepo = counterpartyRepo
         self.initialType = initialType
         self.initialCounterpartyId = initialCounterpartyId
@@ -64,9 +69,11 @@ final class AddEntryViewModel: Identifiable {
         set { amountInput.text = newValue }
     }
 
-    /// Валюта операции = валюта выбранного счёта (символ «₽»/«$»/… зависит от неё).
-    var currency: String { selectedAccount?.currency ?? "RUB" }
-    var currencySymbol: String { MoneyFormatter.symbol(for: currency) }
+    /// Валюта операции: у новой — валюта приложения (задача 15), у редактируемой — её собственная
+    /// (по ней хранятся минимальные единицы, менять нельзя).
+    var currency: String { editingEntry?.currency ?? formatSettings.currencyCode }
+    /// Символ — всегда валюты приложения: при смене валюты меняется только символ.
+    var currencySymbol: String { MoneyFormatter.symbol(moneyFormat) }
 
     var filteredCategories: [CategoryModel] {
         categories.filter { $0.categoryType == selectedType.categoryType }
@@ -87,7 +94,7 @@ final class AddEntryViewModel: Identifiable {
 
     /// Подпись строки счёта: «Тинькофф · 154 320 ₽».
     func subtitle(for account: AccountModel) -> String {
-        "\(account.name) · \(MoneyFormatter.format(balance(for: account), currency: account.currency, locale: locale))"
+        "\(account.name) · \(MoneyFormatter.format(balance(for: account), using: moneyFormat))"
     }
 
     func load() async {
@@ -335,7 +342,7 @@ final class AddEntryViewModel: Identifiable {
     /// Подсказка под каруселью: «Вам должны +500 ₽» / «Вы должны −177 219 ₽» / «Долга нет».
     var counterpartyHint: String? {
         guard let debt = selectedCounterpartyDebt else { return nil }
-        let amount = MoneyFormatter.debt(debt, currency: currency, locale: locale)
+        let amount = MoneyFormatter.debt(debt, using: moneyFormat)
         if debt > 0 { return String(localized: "Owed to you \(amount)") }
         if debt < 0 { return String(localized: "You owe \(amount)") }
         return String(localized: "No debt")
@@ -385,7 +392,7 @@ final class AddEntryViewModel: Identifiable {
     }
 
     /// Сумма для показа: «1 234,5».
-    var formattedAmount: String { amountInput.formatted(locale: locale) }
+    var formattedAmount: String { amountInput.formatted(using: moneyFormat) }
 
     func save() async {
         // Новый тег введён, но «Готово» не нажата — сохраняем и ставим его (минимум тапов).
