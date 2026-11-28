@@ -72,7 +72,8 @@ struct ContentView: View {
             Tab(value: AppTab.add, role: addTabRole) {
                 Color.clear
             } label: {
-                // Круг остаётся системным стеклом, плюс — акцентным (решение владельца 2026-10-11).
+                // Круг — системное стекло, плюс — акцентный (решение владельца 2026-10-11).
+                // На iOS 27 (.prominent) система цвет плюса игнорирует — владелец оставил так (2026-11-28).
                 tabLabel(String(localized: "Add"), icon: AppIcon.add, tint: Theme.Colors.accent)
             }
         }
