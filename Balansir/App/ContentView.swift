@@ -2,7 +2,7 @@ import SwiftUI
 
 enum AppTab: Hashable {
     case home, statistics, accounts
-    /// Не экран, а кнопка «+» справа от таб-бара (нативная «отдельная» вкладка iOS 26).
+    /// Не экран, а кнопка «+» справа от таб-бара (нативная «отдельная» вкладка: `.prominent`/`.search`).
     /// Выбрать её нельзя — тап открывает шит новой операции.
     case add
 }
@@ -67,9 +67,9 @@ struct ContentView: View {
                 tabLabel(String(localized: "Accounts"), icon: AppIcon.tabAccounts)
             }
 
-            // role: .search — система рисует вкладку отдельным круглым стеклом справа,
-            // и при сворачивании бара он остаётся на месте. Используем это место под «+».
-            Tab(value: AppTab.add, role: .search) {
+            // Отдельный круглый «+» справа от бара (при сворачивании остаётся на месте).
+            // Роль — `addTabRole`: .prominent на iOS 27, .search на iOS 26.
+            Tab(value: AppTab.add, role: addTabRole) {
                 Color.clear
             } label: {
                 // Круг остаётся системным стеклом, плюс — акцентным (решение владельца 2026-10-11).
@@ -98,6 +98,16 @@ struct ContentView: View {
         // «Показать приветствие» в Настройках сбрасывает флаг — показываем сразу, без проверки данных.
         .onChange(of: hasSeenOnboarding) { _, seen in
             if !seen, onboardingVM == nil { onboardingVM = homeVM.makeOnboardingViewModel() }
+        }
+    }
+
+    /// Роль вкладки «+». С SDK iOS 27 отдельное круглое место справа получает только `.prominent`,
+    /// а `.search` рисуется обычной вкладкой внутри бара (долг №24). На iOS 26 отдельно рисуется `.search`.
+    private var addTabRole: TabRole {
+        if #available(iOS 27, *) {
+            .prominent
+        } else {
+            .search
         }
     }
 
